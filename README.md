@@ -11,15 +11,15 @@ A comprehensive, professional web tool designed to profile, analyze, and secure 
 ## 📸 Project Gallery
 
 ### Main Application Dashboard
-![Main Dashboard](board.png)
+![Main Dashboard](image/board.png)
 
 ### Admin Console
-![Admin Console](admin_dashboard.png)
+![Admin Console](image/admin_dashboard.png)
 
 ### Authentication Suite
 | User Sign-In | User Registration | Admin Login |
 |:---:|:---:|:---:|
-| ![Login Page](login_page.png) | ![Register Page](register_page.png) | ![Admin Login](admin_login.png) |
+| ![Login Page](image/login_page.png) | ![Register Page](image/register_page.png) | ![Admin Login](image/admin_login.png) |
 
 ---
 
