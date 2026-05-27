@@ -1,0 +1,1275 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERWAVE Wi-Fi Security Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% if not debug %}
+    <link rel="stylesheet" href="{% static 'scanner/styles.css' %}" />
+    {% endif %}
+    <style>
+        :root {
+            --bg-dark: #080b11;
+            --bg-card: rgba(18, 24, 38, 0.6);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            /* Theme Colors */
+            --cyan-glow: #00e5ff;
+            --green-glow: #00e676;
+            --blue-glow: #00b0ff;
+            --orange-glow: #ff9100;
+            --red-glow: #ff1744;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 229, 255, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 230, 118, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Navbar & Header */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(8, 11, 17, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+            color: var(--cyan-glow);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--cyan-glow);
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .scan-btn {
+            background: linear-gradient(135deg, #00e676, #00b0ff);
+            color: #080b11;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        .scan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(0, 230, 118, 0.6);
+            background: linear-gradient(135deg, #00ffa3, #00e5ff);
+        }
+
+        .scan-btn.scanning svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .profile-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--cyan-glow);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+
+        /* Container Layout */
+        .container {
+            padding: 30px 40px;
+            max-width: 1440px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* Gauge Area */
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .score-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .score-status-container {
+            text-align: right;
+        }
+
+        .score-rating {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--green-glow);
+            text-transform: uppercase;
+        }
+
+        .score-percent {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .gauge-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 10px 0 25px;
+        }
+
+        .gauge-svg {
+            width: 210px;
+            height: 210px;
+            transform: rotate(-135deg);
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.04);
+            stroke-width: 8;
+            stroke-dasharray: 188.5 251.3;
+            stroke-linecap: round;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: url(#gauge-grad);
+            stroke-width: 8;
+            stroke-dasharray: 188.5 251.3;
+            stroke-dashoffset: 188.5;
+            stroke-linecap: round;
+            filter: drop-shadow(0px 0px 6px rgba(0, 230, 118, 0.6));
+            transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gauge-center-text {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .gauge-number {
+            font-size: 46px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .gauge-label {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--green-glow);
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .gauge-footer {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* Recommendations Section */
+        .recommendations-card {
+            margin-top: 30px;
+        }
+
+        .card-heading {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .rec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .rec-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .rec-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.08);
+            transform: translateX(3px);
+        }
+
+        .rec-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .rec-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .rec-detail {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .rec-badge-val {
+            color: var(--cyan-glow);
+            font-weight: 600;
+        }
+
+        .rec-badge-val.high {
+            color: var(--green-glow);
+        }
+
+        .rec-badge-val.moderate {
+            color: var(--orange-glow);
+        }
+
+        .rec-badge-val.low {
+            color: var(--green-glow);
+        }
+
+        .rec-action-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--cyan-glow);
+            text-decoration: none;
+            background: rgba(0, 229, 255, 0.08);
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .rec-action-link:hover {
+            background: rgba(0, 229, 255, 0.2);
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+        }
+
+        /* Networks Card Area (Right Column) */
+        .networks-header-row {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 2fr 0.8fr 1.8fr;
+            padding: 0 20px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 15px;
+        }
+
+        .col-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .col-header.align-center {
+            text-align: center;
+        }
+
+        .networks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 250px;
+        }
+
+        .network-row-card {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 2fr 0.8fr 1.8fr;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-left: 4px solid var(--text-muted);
+            border-radius: 14px;
+            padding: 16px 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .network-row-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: scale(1.005);
+        }
+
+        /* Left side colors */
+        .network-row-card.excellent { border-left-color: var(--green-glow); }
+        .network-row-card.good { border-left-color: var(--cyan-glow); }
+        .network-row-card.open { border-left-color: var(--orange-glow); }
+        .network-row-card.weak { border-left-color: var(--red-glow); }
+
+        .net-identity {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .net-ssid {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+
+        .net-desc {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .net-desc.excellent { color: var(--green-glow); }
+        .net-desc.good { color: var(--cyan-glow); }
+        .net-desc.open { color: var(--cyan-glow); }
+        .net-desc.weak { color: var(--red-glow); }
+
+        /* Signal Bars representation */
+        .signal-bars-wrapper {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .signal-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 20px;
+        }
+
+        .sig-bar {
+            width: 3.5px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .sig-bar:nth-child(1) { height: 6px; }
+        .sig-bar:nth-child(2) { height: 10px; }
+        .sig-bar:nth-child(3) { height: 14px; }
+        .sig-bar:nth-child(4) { height: 18px; }
+        .sig-bar:nth-child(5) { height: 22px; }
+
+        /* Filled colors */
+        .network-row-card.excellent .sig-bar.filled { background-color: var(--green-glow); box-shadow: 0 0 4px var(--green-glow); }
+        .network-row-card.good .sig-bar.filled { background-color: var(--cyan-glow); box-shadow: 0 0 4px var(--cyan-glow); }
+        .network-row-card.open .sig-bar.filled { background-color: var(--cyan-glow); box-shadow: 0 0 4px var(--cyan-glow); }
+        .network-row-card.weak .sig-bar.filled { background-color: var(--red-glow); box-shadow: 0 0 4px var(--red-glow); }
+
+        /* Security status info */
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-badge svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .security-badge.secured {
+            color: var(--green-glow);
+        }
+        .security-badge.secured-wpa2 {
+            color: var(--cyan-glow);
+        }
+        .security-badge.open {
+            color: var(--cyan-glow);
+        }
+        .security-badge.vulnerable {
+            color: var(--red-glow);
+        }
+
+        .security-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .sec-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .sec-type {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .security-badge.vulnerable .sec-type,
+        .security-badge.vulnerable .sec-label {
+            color: var(--red-glow);
+        }
+
+        .security-badge.secured svg { stroke: var(--green-glow); }
+        .security-badge.secured-wpa2 svg { stroke: var(--cyan-glow); }
+        .security-badge.open svg { stroke: var(--cyan-glow); }
+        .security-badge.vulnerable svg { fill: var(--red-glow); }
+
+        /* Channel Number */
+        .channel-val {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: center;
+            display: block;
+        }
+
+        /* Action Column */
+        .action-container {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .btn-outline {
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: transparent;
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--cyan-glow);
+            color: var(--cyan-glow);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.15);
+        }
+
+        .btn-action-fill {
+            border: none;
+            background: var(--green-glow);
+            color: #080b11;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.25);
+        }
+
+        .btn-action-fill:hover {
+            background: #00ffa3;
+            box-shadow: 0 0 15px rgba(0, 230, 118, 0.45);
+        }
+
+        .warning-text {
+            color: var(--red-glow);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-align: right;
+            padding-right: 10px;
+        }
+
+        /* Bottom Row - Form and Chart */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .chart-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .chart-container-box {
+            position: relative;
+            height: 100%;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 10px;
+        }
+
+        /* Feedback Section */
+        .feedback-section {
+            box-sizing: border-box;
+        }
+
+        .alert-success {
+            background: rgba(0, 230, 118, 0.08);
+            color: var(--green-glow);
+            border: 1px solid rgba(0, 230, 118, 0.2);
+            padding: 12px 18px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        form p {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        form label {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        form input, form textarea, form select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: 'Outfit', sans-serif;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        form textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        form input:focus, form textarea:focus, form select:focus {
+            outline: none;
+            border-color: var(--cyan-glow);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--cyan-glow), var(--blue-glow));
+            color: #080b11;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+            background: linear-gradient(135deg, #00ffa3, var(--cyan-glow));
+        }
+
+        .no-networks-placeholder {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 14px;
+            gap: 12px;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(0, 229, 255, 0.15);
+            border-top: 3px solid var(--cyan-glow);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid, .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand-container">
+            <div class="brand-logo">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <polyline points="9 11 11 13 15 9"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">Cyberwave</span>
+                <span class="brand-subtitle">Wi-Fi Security</span>
+            </div>
+        </div>
+        <div class="nav-controls">
+            <button id="scan-now-button" class="scan-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px;">
+                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                </svg>
+                <span>Scan Now</span>
+            </button>
+            <a href="{% url 'logout' %}" class="profile-btn" title="Logout">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <!-- Left Side Cards: Gauge and Recommendations -->
+            <div class="left-column">
+                <div class="glass-card">
+                    <div class="score-header">
+                        <span class="score-title">Security Score</span>
+                        <div class="score-status-container">
+                            <span class="score-rating" id="rating-label">Excellent</span>
+                            <div class="score-percent" id="score-label-pct">85%</div>
+                        </div>
+                    </div>
+
+                    <div class="gauge-container">
+                        <svg class="gauge-svg" viewBox="0 0 100 100">
+                            <defs>
+                                <linearGradient id="gauge-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#00e5ff" />
+                                    <stop offset="100%" stop-color="#00e676" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                            <circle id="gauge-progress" class="gauge-fill" cx="50" cy="50" r="40" />
+                        </svg>
+                        <div class="gauge-center-text">
+                            <span class="gauge-number" id="gauge-score-value">85</span>
+                            <span class="gauge-label" id="gauge-status-label">Secure</span>
+                        </div>
+                    </div>
+
+                    <div class="gauge-footer" id="last-scan-label">
+                        Last Scan: 10 mins ago
+                    </div>
+                </div>
+
+                <div class="glass-card recommendations-card">
+                    <h3 class="card-heading">Network Recommendations</h3>
+                    <div class="rec-list">
+                        <div class="rec-item">
+                            <div class="rec-info">
+                                <span class="rec-title">SSID Name</span>
+                                <span class="rec-detail"><span class="rec-badge-val" id="rec-ssid-val">Scanning...</span></span>
+                            </div>
+                        </div>
+                        <div class="rec-item">
+                            <div class="rec-info">
+                                <span class="rec-title">Password Strength</span>
+                                <span class="rec-detail"><span class="rec-badge-val" id="rec-password-val">Scanning...</span></span>
+                            </div>
+                        </div>
+                        <div class="rec-item">
+                            <div class="rec-info">
+                                <span class="rec-title">Signal Analysis</span>
+                                <span class="rec-detail"><span class="rec-badge-val" id="rec-signal-val">Scanning...</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side Card: Networks List -->
+            <div class="glass-card">
+                <h3 class="card-heading" style="margin-bottom: 25px;">Nearby Wi-Fi Networks</h3>
+                
+                <div class="networks-header-row">
+                    <span class="col-header">SSID</span>
+                    <span class="col-header">Signal /dBm</span>
+                    <span class="col-header">Security Status</span>
+                    <span class="col-header align-center">Channel</span>
+                    <span class="col-header" style="text-align: right; padding-right: 15px;">Action</span>
+                </div>
+
+                <div class="networks-list" id="networks-list-container">
+                    <div class="no-networks-placeholder">
+                        <div class="spinner"></div>
+                        Scanning the airwaves...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Grid: Feedback and Chart -->
+        <div class="bottom-grid">
+            <div class="glass-card feedback-section">
+                <h3 class="card-heading">Submit Feedback</h3>
+                
+                {% if submitted %}
+                  <div class="alert-success">Thank you! Your feedback has been securely transmitted.</div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn-submit">Send Feedback</button>
+                </form>
+            </div>
+
+            <div class="glass-card chart-card">
+                <h3 class="card-heading">Signal Analysis</h3>
+                <div class="chart-container-box">
+                    <canvas id="signalChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const networksContainer = document.getElementById("networks-list-container");
+        const scanButton = document.getElementById("scan-now-button");
+        const ctx = document.getElementById('signalChart').getContext('2d');
+        const gaugeProgress = document.getElementById('gauge-progress');
+        const gaugeScoreValue = document.getElementById('gauge-score-value');
+        const scoreLabelPct = document.getElementById('score-label-pct');
+        const ratingLabel = document.getElementById('rating-label');
+        const gaugeStatusLabel = document.getElementById('gauge-status-label');
+        const lastScanLabel = document.getElementById('last-scan-label');
+        
+        let chart = null;
+        let lastScanTime = new Date();
+
+        function updateLastScanText() {
+            const diffMs = new Date() - lastScanTime;
+            const diffSec = Math.floor(diffMs / 1000);
+            if (diffSec < 5) {
+                lastScanLabel.textContent = "Last Scan: Just now";
+            } else if (diffSec < 60) {
+                lastScanLabel.textContent = `Last Scan: ${diffSec}s ago`;
+            } else {
+                const mins = Math.floor(diffSec / 60);
+                lastScanLabel.textContent = `Last Scan: ${mins} min${mins > 1 ? 's' : ''} ago`;
+            }
+        }
+        setInterval(updateLastScanText, 10000);
+
+        function updateGauge(score) {
+            const maxDash = 188.5;
+            const circumference = 251.3;
+            // 3/4 circle mapping (188.5 total dash length out of 251.3 circumference)
+            const offset = circumference - (score / 100) * maxDash;
+            
+            gaugeProgress.style.strokeDashoffset = offset;
+            gaugeScoreValue.textContent = score;
+            scoreLabelPct.textContent = `${score}%`;
+            
+            // Adjust label & color based on score
+            if (score >= 80) {
+                ratingLabel.textContent = "Excellent";
+                ratingLabel.style.color = "var(--green-glow)";
+                gaugeStatusLabel.textContent = "Secure";
+                gaugeStatusLabel.style.color = "var(--green-glow)";
+                gaugeProgress.style.stroke = "url(#gauge-grad)";
+                gaugeProgress.style.filter = "drop-shadow(0px 0px 6px rgba(0, 230, 118, 0.6))";
+            } else if (score >= 60) {
+                ratingLabel.textContent = "Good";
+                ratingLabel.style.color = "var(--cyan-glow)";
+                gaugeStatusLabel.textContent = "Secure";
+                gaugeStatusLabel.style.color = "var(--cyan-glow)";
+                gaugeProgress.style.stroke = "var(--cyan-glow)";
+                gaugeProgress.style.filter = "drop-shadow(0px 0px 6px rgba(0, 229, 255, 0.5))";
+            } else if (score >= 40) {
+                ratingLabel.textContent = "Fair";
+                ratingLabel.style.color = "var(--orange-glow)";
+                gaugeStatusLabel.textContent = "At Risk";
+                gaugeStatusLabel.style.color = "var(--orange-glow)";
+                gaugeProgress.style.stroke = "var(--orange-glow)";
+                gaugeProgress.style.filter = "drop-shadow(0px 0px 6px rgba(255, 145, 0, 0.5))";
+            } else {
+                ratingLabel.textContent = "Weak";
+                ratingLabel.style.color = "var(--red-glow)";
+                gaugeStatusLabel.textContent = "Vulnerable";
+                gaugeStatusLabel.style.color = "var(--red-glow)";
+                gaugeProgress.style.stroke = "var(--red-glow)";
+                gaugeProgress.style.filter = "drop-shadow(0px 0px 6px rgba(255, 23, 68, 0.6))";
+            }
+        }
+
+        // Mock channel numbers or map them statically based on SSID character codes so they look real
+        function getChannelNumber(ssid) {
+            if (!ssid || ssid === "Hidden" || ssid === "Scanning...") return 1;
+            let hash = 0;
+            for (let i = 0; i < ssid.length; i++) {
+                hash = ssid.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const channels = [1, 6, 11, 36, 40, 44, 48, 149, 153, 157, 161];
+            return channels[Math.abs(hash) % channels.length];
+        }
+
+        function updateRecommendations(networks) {
+            const recSsidVal = document.getElementById('rec-ssid-val');
+            const recPasswordVal = document.getElementById('rec-password-val');
+            const recSignalVal = document.getElementById('rec-signal-val');
+
+            if (!networks || networks.length === 0) {
+                if(recSsidVal) recSsidVal.textContent = "Scanning...";
+                if(recPasswordVal) {
+                    recPasswordVal.textContent = "Scanning...";
+                    recPasswordVal.style.color = "";
+                }
+                if(recSignalVal) {
+                    recSignalVal.textContent = "Scanning...";
+                    recSignalVal.style.color = "";
+                }
+                return;
+            }
+
+            const n = networks[0];
+            const signalVal = parseInt(n.signal) || 0;
+            const isWeakPass = n.password_strength === 'Weak';
+            
+            if(recSsidVal) {
+                recSsidVal.textContent = n.ssid || "Unknown";
+            }
+            if(recPasswordVal) {
+                recPasswordVal.textContent = isWeakPass ? "Weak" : "Strong";
+                if(!isWeakPass) {
+                    recPasswordVal.style.color = "var(--green-glow)";
+                } else {
+                    recPasswordVal.style.color = "var(--red-glow)";
+                }
+            }
+            if(recSignalVal) {
+                recSignalVal.textContent = signalVal + "%";
+                if(signalVal >= 80) recSignalVal.style.color = "var(--green-glow)";
+                else if(signalVal >= 60) recSignalVal.style.color = "var(--cyan-glow)";
+                else if(signalVal >= 40) recSignalVal.style.color = "var(--orange-glow)";
+                else recSignalVal.style.color = "var(--red-glow)";
+            }
+        }
+
+        function calculateScore(networks) {
+            if (!networks.length) return 85; // Default mockup score
+            
+            let totalDeduction = 0;
+            let hasWeak = false;
+            let hasOpen = false;
+
+            networks.forEach(n => {
+                const signal = parseInt(n.signal) || 0;
+                const isWEP = (n.security || '').toUpperCase().includes("WEP");
+                const isOpen = (n.security || '').toUpperCase().includes("OPEN") || (n.security || '').toUpperCase() === "NONE";
+                const isWeakPass = n.password_strength === 'Weak';
+
+                if (isOpen) {
+                    totalDeduction += 20;
+                    hasOpen = true;
+                } else if (isWEP) {
+                    totalDeduction += 25;
+                    hasWeak = true;
+                } else if (isWeakPass) {
+                    totalDeduction += 12;
+                    hasWeak = true;
+                }
+            });
+
+            let calculated = 100 - totalDeduction;
+            if (calculated < 25) calculated = 25;
+            if (calculated > 98) calculated = 98;
+            return calculated;
+        }
+
+        function updateTable(networks) {
+            if (!networks.length) {
+                networksContainer.innerHTML = `
+                    <div class="no-networks-placeholder">
+                        No networks detected. Check interface or start scan.
+                    </div>`;
+                return;
+            }
+
+            networksContainer.innerHTML = '';
+            
+            // Update recommendations based on the strongest network
+            updateRecommendations(networks);
+
+            networks.forEach(n => {
+                const signalVal = parseInt(n.signal) || 0;
+                
+                // Determine CSS categories
+                let statusClass = 'excellent';
+                let descText = 'Excellent';
+                let signalLevel = 5; // filled bars count
+
+                if (signalVal >= 80) {
+                    statusClass = 'excellent';
+                    descText = 'Excellent';
+                    signalLevel = 5;
+                } else if (signalVal >= 60) {
+                    statusClass = 'good';
+                    descText = 'Good';
+                    signalLevel = 4;
+                } else if (signalVal >= 40) {
+                    statusClass = 'open';
+                    descText = 'Fair';
+                    signalLevel = 3;
+                } else {
+                    statusClass = 'weak';
+                    descText = 'Weak';
+                    signalLevel = 1 + Math.floor(signalVal / 20);
+                }
+
+                const isWEP = (n.security || '').toUpperCase().includes("WEP");
+                const isOpen = (n.security || '').toUpperCase().includes("OPEN") || (n.security || '').toUpperCase() === "NONE";
+                const isWeakPass = n.password_strength === 'Weak';
+
+                // Accent overrides for vulnerability/open status
+                let rowAccentClass = statusClass;
+                if (isWEP || isWeakPass) {
+                    rowAccentClass = 'weak';
+                    descText = isWEP ? 'Vulnerable' : 'Weak Pass';
+                    statusClass = 'weak';
+                } else if (isOpen) {
+                    rowAccentClass = 'open';
+                    descText = 'Open';
+                    statusClass = 'open';
+                }
+
+                // Create Security Badge HTML
+                let securityBadgeHTML = '';
+                if (isOpen) {
+                    securityBadgeHTML = `
+                        <div class="security-badge open">
+                            <svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                            </svg>
+                            <div class="security-info">
+                                <span class="sec-label">Open</span>
+                                <span class="sec-type">${n.security || 'Open'}</span>
+                            </div>
+                        </div>`;
+                } else if (isWEP || isWeakPass) {
+                    securityBadgeHTML = `
+                        <div class="security-badge vulnerable">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            <div class="security-info">
+                                <span class="sec-label">Vulnerable</span>
+                                <span class="sec-type">${n.security || 'WEP'}</span>
+                            </div>
+                        </div>`;
+                } else {
+                    const isWPA3 = (n.security || '').toUpperCase().includes("WPA3");
+                    const badgeClass = isWPA3 ? 'secured' : 'secured-wpa2';
+                    securityBadgeHTML = `
+                        <div class="security-badge ${badgeClass}">
+                            <svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <div class="security-info">
+                                <span class="sec-label">Secured</span>
+                                <span class="sec-type">${n.security || 'WPA2-PSK'}</span>
+                            </div>
+                        </div>`;
+                }
+
+                // Channel Number
+                const channelNum = getChannelNumber(n.ssid);
+
+                // Action Column
+                let actionHTML = `
+                    <div class="action-container">
+                        <button class="btn-outline" onclick="triggerManualScan();">Analyse</button>
+                        <button class="btn-action-fill" onclick="triggerManualScan();">Secure</button>
+                    </div>`;
+                
+                if (isOpen) {
+                    actionHTML = `
+                        <div class="action-container">
+                            <span class="warning-text">[Warning!]</span>
+                        </div>`;
+                }
+
+                const card = document.createElement("div");
+                card.className = `network-row-card ${rowAccentClass}`;
+
+                // Populate Card content
+                card.innerHTML = `
+                    <div class="net-identity">
+                        <span class="net-ssid">${n.ssid}</span>
+                        <span class="net-desc ${statusClass}">${descText}</span>
+                    </div>
+                    <div class="signal-bars-wrapper">
+                        <div class="signal-bars">
+                            <span class="sig-bar ${signalLevel >= 1 ? 'filled' : ''}"></span>
+                            <span class="sig-bar ${signalLevel >= 2 ? 'filled' : ''}"></span>
+                            <span class="sig-bar ${signalLevel >= 3 ? 'filled' : ''}"></span>
+                            <span class="sig-bar ${signalLevel >= 4 ? 'filled' : ''}"></span>
+                            <span class="sig-bar ${signalLevel >= 5 ? 'filled' : ''}"></span>
+                        </div>
+                    </div>
+                    ${securityBadgeHTML}
+                    <div>
+                        <span class="channel-val">${channelNum}</span>
+                    </div>
+                    ${actionHTML}
+                `;
+                
+                networksContainer.appendChild(card);
+            });
+        }
+
+        function colorForSignal(signal) {
+            if (signal > 75) return 'rgba(0, 230, 118, 0.85)';  // Neon green
+            if (signal > 50) return 'rgba(0, 229, 255, 0.85)';  // Neon cyan
+            return 'rgba(255, 23, 68, 0.85)';  // Neon red
+        }
+
+        function updateChart(networks) {
+            if (chart) {
+                chart.destroy();
+            }
+            if (!networks.length) return;
+
+            const labels = networks.map(n => n.ssid);
+            const data = networks.map(n => parseInt(n.signal));
+            const bgColors = data.map(signal => {
+                const c = colorForSignal(signal);
+                return c;
+            });
+
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Signal %',
+                        data: data,
+                        backgroundColor: bgColors,
+                        borderColor: bgColors,
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        hoverBackgroundColor: bgColors
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(18, 24, 38, 0.95)',
+                            titleFont: { family: 'Outfit', size: 13, weight: '700' },
+                            bodyFont: { family: 'Outfit', size: 13 },
+                            padding: 10,
+                            cornerRadius: 8,
+                            borderColor: 'rgba(255,255,255,0.08)',
+                            borderWidth: 1,
+                            titleColor: '#00e5ff',
+                            bodyColor: '#fff',
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#94a3b8', font: { family: 'Outfit', size: 11 } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { color: '#94a3b8', font: { family: 'Outfit', size: 11 } },
+                            grid: { color: 'rgba(255,255,255,0.04)', borderDash: [4, 4] }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function fetchNetworks() {
+            try {
+                const res = await fetch("{% url 'wifi_networks_api' %}");
+                if (!res.ok) throw new Error("Network response was not ok");
+                const data = await res.json();
+                const networks = data.networks || [];
+                
+                // Update table elements
+                updateTable(networks);
+                updateChart(networks);
+
+                // Compute and animate gauge score
+                const score = calculateScore(networks);
+                updateGauge(score);
+                
+                lastScanTime = new Date();
+                updateLastScanText();
+            } catch (err) {
+                console.error("Failed to fetch networks:", err);
+                networksContainer.innerHTML = `
+                    <div class="no-networks-placeholder" style="color: var(--red-glow);">
+                        Connection lost. Check server status.
+                    </div>`;
+                if (chart) chart.destroy();
+            }
+        }
+
+        function triggerManualScan() {
+            scanButton.classList.add("scanning");
+            scanButton.disabled = true;
+            
+            fetchNetworks().finally(() => {
+                setTimeout(() => {
+                    scanButton.classList.remove("scanning");
+                    scanButton.disabled = false;
+                }, 1000);
+            });
+        }
+
+        scanButton.addEventListener("click", triggerManualScan);
+
+        // Initial scan trigger
+        fetchNetworks();
+        // Poll every 5 seconds
+        setInterval(fetchNetworks, 5000);
+    </script>
+</body>
+</html>

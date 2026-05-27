@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard | Wi-Fi Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #090e14;
+            --bg-content: #0d141c;
+            --card-bg: rgba(20, 28, 38, 0.6);
+            --border-color: rgba(255, 255, 255, 0.05);
+            --text-main: #ffffff;
+            --text-muted: #8e9aa8;
+            
+            --color-active: #22c55e;
+            --color-inactive: #f97316;
+            --color-blue: #3b82f6;
+            --color-teal: #06b6d4;
+            --color-purple: #a855f7;
+            --color-grey: #64748b;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-base);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(90deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-search {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .sidebar-search svg {
+            flex-shrink: 0;
+        }
+
+        .sidebar-search input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .menu-item.active {
+            background: rgba(59, 130, 246, 0.08);
+            color: #60a5fa;
+        }
+
+        .menu-item.active .active-indicator {
+            position: absolute;
+            left: 0;
+            top: 15%;
+            height: 70%;
+            width: 3px;
+            background-color: var(--color-active);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .profile-avatar {
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .profile-info h4 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .profile-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-dot.online {
+            background-color: var(--color-active);
+            box-shadow: 0 0 8px var(--color-active);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            background-color: var(--bg-content);
+            padding: 40px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            max-width: calc(100vw - 260px);
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .topbar h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .topbar h1 .highlight {
+            color: var(--color-active);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .live-datetime {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .btn-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 20px;
+            color: #ef4444;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.2);
+            transform: translateY(-1px);
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .dropdown-pill {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .stat-chart-card {
+            min-height: 280px;
+        }
+
+        .stat-highlights {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 15px;
+        }
+
+        .stat-highlight {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .indicator-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .indicator-dot.dot-active {
+            background-color: var(--color-active);
+            box-shadow: 0 0 6px var(--color-active);
+        }
+
+        .indicator-dot.dot-inactive {
+            background-color: var(--color-inactive);
+            box-shadow: 0 0 6px var(--color-inactive);
+        }
+
+        .stat-val-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .stat-number {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            height: 120px;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .svg-chart {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-footer {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+            font-size: 13px;
+        }
+
+        .util-text {
+            color: var(--text-muted);
+        }
+
+        .util-progress-bar {
+            flex-grow: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .util-progress-fill {
+            height: 100%;
+            background-color: var(--color-active);
+            border-radius: 3px;
+        }
+
+        .util-percent {
+            font-weight: 600;
+        }
+
+        /* Network activity summary */
+        .summary-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-val {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .metric-lbl {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .bar-chart-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 80px;
+            padding: 0 10px;
+        }
+
+        .chart-bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 32px;
+        }
+
+        .chart-bar-fill {
+            width: 12px;
+            border-radius: 6px 6px 0 0;
+            transition: height 0.3s ease;
+        }
+
+        .chart-bar-fill.fill-green { background-color: var(--color-active); }
+        .chart-bar-fill.fill-orange { background-color: var(--color-inactive); }
+        .chart-bar-fill.fill-blue { background-color: var(--color-blue); }
+        .chart-bar-fill.fill-teal { background-color: var(--color-teal); }
+        .chart-bar-fill.fill-purple { background-color: var(--color-purple); }
+        .chart-bar-fill.fill-grey { background-color: var(--color-grey); }
+
+        .bar-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .pagination-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 15px;
+        }
+
+        .pagination-dots .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .pagination-dots .dot.active {
+            background: var(--text-main);
+            width: 14px;
+            border-radius: 3px;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 25px;
+        }
+
+        .grid-left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Filters Card */
+        .card-header-icon {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-header-icon h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .search-form-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .search-input-wrapper {
+            display: flex;
+            position: relative;
+        }
+
+        .search-input-wrapper input {
+            width: 100%;
+            padding: 14px 120px 14px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .search-input-wrapper input:focus {
+            border-color: var(--color-blue);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.15);
+        }
+
+        .btn-search-pill {
+            position: absolute;
+            right: 6px;
+            top: 6px;
+            bottom: 6px;
+            background: var(--color-blue);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            padding: 0 20px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .btn-search-pill:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .filter-dropdowns-row {
+            display: grid;
+            grid-template-columns: 1.2fr 1.2fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .filter-group, .filter-group-static {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label, .filter-group-static label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .filter-group input, .filter-group-static select {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .filter-group-static select {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Session Logs Table */
+        .table-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-card-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .btn-export-pdf {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 8px;
+            color: #10b981;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .btn-export-pdf:hover {
+            background: rgba(16, 185, 129, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .table-responsive {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .table-responsive::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-responsive::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #141c26;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:last-child {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .username-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .user-avatar-sm {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .device-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-indicator.active { color: var(--color-active); }
+        .status-indicator.inactive { color: var(--color-inactive); }
+
+        .strength-val {
+            font-family: monospace;
+            font-weight: 600;
+            color: var(--color-teal);
+        }
+
+        .time-cell {
+            color: var(--text-muted);
+        }
+
+        .active-badge {
+            padding: 4px 8px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 6px;
+            font-size: 11px;
+            color: var(--color-active);
+            font-weight: 600;
+        }
+
+        /* Feedback Card (Right side) */
+        .title-with-count {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .feedback-badge {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .feedback-list-container {
+            max-height: 480px;
+            overflow-y: auto;
+            margin-top: 10px;
+            padding-right: 6px;
+        }
+
+        .feedback-list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .feedback-list-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .feedback-list-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .feedback-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .feedback-item-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .feedback-item-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-left: 3px solid var(--color-active);
+            transform: translateX(2px);
+        }
+
+        .feedback-user-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feedback-user-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feedback-user-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feedback-username {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .feedback-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .stars-rating {
+            display: flex;
+            gap: 2px;
+        }
+
+        .star {
+            color: #f59e0b;
+            font-size: 13px;
+        }
+
+        .feedback-content-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                        <line x1="12" y1="20" x2="12.01" y2="20" stroke-width="3"></line>
+                    </svg>
+                </div>
+                <h2>Wi-Fi Analytics</h2>
+            </div>
+            
+            <div class="sidebar-search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" placeholder="Search...">
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="{% url 'admin_dashboard' %}" class="menu-item active">
+                    <span class="active-indicator"></span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                    Dashboard
+                </a>
+            </nav>
+
+            <div class="sidebar-profile">
+                <div class="profile-avatar">
+                    <svg width="40" height="40" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="50" fill="#1e293b"/>
+                        <text x="50" y="60" font-family="sans-serif" font-size="30" font-weight="bold" fill="#60a5fa" text-anchor="middle">AD</text>
+                    </svg>
+                </div>
+                <div class="profile-info">
+                    <h4>Admin User</h4>
+                    <div class="profile-status">
+                        <span class="status-dot online"></span>
+                        <span>Active</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="welcome-msg">
+                    <h1>Welcome, <span class="highlight">Administrator</span>!</h1>
+                </div>
+                <div class="topbar-right">
+                    <span class="live-datetime" id="live-datetime">Oct 26, 2023 | 10:45 AM</span>
+                    
+                    <a href="{% url 'admin_dashboard' %}" class="btn-icon" title="Refresh">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M3 22v-6h6"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path></svg>
+                    </a>
+                    
+                    <a href="{% url 'admin_logout' %}" class="btn-logout" title="Secure Logout">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        Logout
+                    </a>
+                </div>
+            </header>
+
+            <!-- Cards Row 1: Charts -->
+            <div class="stats-row">
+                <!-- Active vs Inactive Sessions -->
+                <div class="glass-card stat-chart-card">
+                    <div class="card-header">
+                        <h3>Active vs Inactive Sessions</h3>
+                        <span class="dropdown-pill">Chart</span>
+                    </div>
+                    <div class="stat-highlights">
+                        <div class="stat-highlight">
+                            <span class="indicator-dot dot-active"></span>
+                            <div class="stat-val-group">
+                                <span class="stat-label">Active</span>
+                                <span class="stat-number">{{ today_active_count }}</span>
+                            </div>
+                        </div>
+                        <div class="stat-highlight">
+                            <span class="indicator-dot dot-inactive"></span>
+                            <div class="stat-val-group">
+                                <span class="stat-label">Inactive</span>
+                                <span class="stat-number">{{ today_ended_count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Custom SVG Line Chart -->
+                    <div class="chart-container">
+                        <svg viewBox="0 0 400 120" class="svg-chart" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="activeGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#22c55e" stop-opacity="0.35"></stop>
+                                    <stop offset="100%" stop-color="#22c55e" stop-opacity="0.0"></stop>
+                                </linearGradient>
+                                <linearGradient id="inactiveGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#f97316" stop-opacity="0.25"></stop>
+                                    <stop offset="100%" stop-color="#f97316" stop-opacity="0.0"></stop>
+                                </linearGradient>
+                            </defs>
+                            <!-- Grid Lines -->
+                            <line x1="0" y1="20" x2="400" y2="20" stroke="rgba(255,255,255,0.03)" stroke-width="1"></line>
+                            <line x1="0" y1="50" x2="400" y2="50" stroke="rgba(255,255,255,0.03)" stroke-width="1"></line>
+                            <line x1="0" y1="80" x2="400" y2="80" stroke="rgba(255,255,255,0.03)" stroke-width="1"></line>
+                            <line x1="0" y1="110" x2="400" y2="110" stroke="rgba(255,255,255,0.03)" stroke-width="1"></line>
+                            
+                            <!-- Active Session Curve (green) -->
+                            <path d="M 0 100 Q 50 40, 100 60 T 200 30 T 300 70 T 400 20 L 400 120 L 0 120 Z" fill="url(#activeGrad)"></path>
+                            <path d="M 0 100 Q 50 40, 100 60 T 200 30 T 300 70 T 400 20" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"></path>
+                            
+                            <!-- Inactive Session Curve (orange) -->
+                            <path d="M 0 110 Q 60 70, 120 80 T 240 60 T 360 90 T 400 80 L 400 120 L 0 120 Z" fill="url(#inactiveGrad)"></path>
+                            <path d="M 0 110 Q 60 70, 120 80 T 240 60 T 360 90 T 400 80" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="3,3" stroke-linecap="round"></path>
+                            
+                            <!-- Key highlights -->
+                            <circle cx="200" cy="30" r="4" fill="#22c55e" stroke="#fff" stroke-width="1.5"></circle>
+                            <circle cx="240" cy="60" r="4" fill="#f97316" stroke="#fff" stroke-width="1.5"></circle>
+                        </svg>
+                    </div>
+                    <div class="chart-footer">
+                        <span class="util-text">Time: utilization</span>
+                        <div class="util-progress-bar">
+                            <div class="util-progress-fill" style="width: 75.1%;"></div>
+                        </div>
+                        <span class="util-percent">75.1% utilization</span>
+                    </div>
+                </div>
+
+                <!-- Network Activity Summary -->
+                <div class="glass-card stat-chart-card">
+                    <div class="card-header">
+                        <h3>Network Activity Summary</h3>
+                        <span class="dropdown-pill">Weekly</span>
+                    </div>
+                    <div class="summary-metrics">
+                        <div class="metric-box">
+                            <span class="metric-val">684</span>
+                            <span class="metric-lbl">Active Devices</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-val">1,450</span>
+                            <span class="metric-lbl">Peak Users</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-val">1.2 hrs</span>
+                            <span class="metric-lbl">Avg Duration</span>
+                        </div>
+                    </div>
+                    <!-- Bar Chart -->
+                    <div class="bar-chart-container">
+                        <div class="chart-bar-group">
+                            <div class="chart-bar-fill fill-green" style="height: 60%;"></div>
+                            <span class="bar-label">Act</span>
+                        </div>
+                        <div class="chart-bar-group">
+                            <div class="chart-bar-fill fill-orange" style="height: 40%;"></div>
+                            <span class="bar-label">Pek</span>
+                        </div>
+                        <div class="chart-bar-group">
+                            <div class="chart-bar-fill fill-blue" style="height: 85%;"></div>
+                            <span class="bar-label">Ucr</span>
+                        </div>
+                        <div class="chart-bar-group">
+                            <div class="chart-bar-fill fill-teal" style="height: 55%;"></div>
+                            <span class="bar-label">Ave</span>
+                        </div>
+                        <div class="chart-bar-group">
+                            <div class="chart-bar-fill fill-purple" style="height: 70%;"></div>
+                            <span class="bar-label">Dur</span>
+                        </div>
+                        <div class="chart-bar-group">
+                            <div class="chart-bar-fill fill-grey" style="height: 35%;"></div>
+                            <span class="bar-label">Dut</span>
+                        </div>
+                    </div>
+                    <div class="pagination-dots">
+                        <span class="dot"></span>
+                        <span class="dot active"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Columns Layout -->
+            <div class="dashboard-grid">
+                <!-- Left Side: User Sessions & Session Logs -->
+                <div class="grid-left-col">
+                    <!-- User Sessions Filters Card -->
+                    <div class="glass-card filter-card">
+                        <div class="card-header-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            <h3>User Sessions Search</h3>
+                        </div>
+                        
+                        <form method="post" class="search-form-layout">
+                            {% csrf_token %}
+                            <div class="search-input-wrapper">
+                                <input type="text" name="search_query" value="{{ request.POST.search_query|default:'' }}" placeholder="Search username or ID..." aria-label="Search users" />
+                                <button type="submit" name="search" class="btn-search-pill">Search</button>
+                            </div>
+                            
+                            <div class="filter-dropdowns-row">
+                                <div class="filter-group">
+                                    <label>From:</label>
+                                    <input type="datetime-local" name="start_datetime" value="{{ request.POST.start_datetime|default:'' }}" />
+                                </div>
+                                
+                                <div class="filter-group">
+                                    <label>To:</label>
+                                    <input type="datetime-local" name="end_datetime" value="{{ request.POST.end_datetime|default:'' }}" />
+                                </div>
+
+                                <div class="filter-group-static">
+                                    <label>Status</label>
+                                    <select disabled><option>Active/Inactive</option></select>
+                                </div>
+
+                                <div class="filter-group-static">
+                                    <label>Device Type</label>
+                                    <select disabled><option>All</option></select>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Session Logs Card (Table) -->
+                    <div class="glass-card table-card">
+                        <div class="table-card-header">
+                            <h3>Session Logs</h3>
+                            <!-- Export PDF Form -->
+                            <form method="post" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit" name="download_pdf" class="btn-export-pdf">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                    Export PDF
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Session ID</th>
+                                        <th>USER ID/MAC</th>
+                                        <th>DEVICE</th>
+                                        <th>STATUS</th>
+                                        <th>WIFI STRENGTH</th>
+                                        <th>START TIME</th>
+                                        <th>END TIME</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in sessions %}
+                                    <tr>
+                                        <td>#{{ session.id }}</td>
+                                        <td class="username-cell">
+                                            <div class="user-avatar-sm">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                            </div>
+                                            <span>{{ session.user.username }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="device-icon" title="Detected via adapter">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if session.user.is_active %}
+                                                <span class="status-indicator active">
+                                                    <span class="indicator-dot dot-active"></span>
+                                                    Active
+                                                </span>
+                                            {% else %}
+                                                <span class="status-indicator inactive">
+                                                    <span class="indicator-dot dot-inactive"></span>
+                                                    Inactive
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="strength-val">{{ session.wifi_strength|default:"Unknown" }}</td>
+                                        <td class="time-cell">{{ session.login_time|date:"M d, Y H:i" }}</td>
+                                        <td class="time-cell">
+                                            {% if session.logout_time %}
+                                                {{ session.logout_time|date:"M d, Y H:i" }}
+                                            {% else %}
+                                                <span class="active-badge">Active</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="empty-state">No sessions match your criteria.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Recent User Feedback -->
+                <div class="grid-right-col">
+                    <div class="glass-card feedback-card">
+                        <div class="card-header">
+                            <div class="title-with-count">
+                                <h3>Recent User Feedback</h3>
+                                <span class="feedback-badge">Total: {{ feedback_list.count }}</span>
+                            </div>
+                            <span class="dropdown-pill">Filter</span>
+                        </div>
+
+                        <div class="feedback-list-container">
+                            {% if feedback_list %}
+                                <ul class="feedback-list">
+                                    {% for feedback in feedback_list %}
+                                        <li class="feedback-item-card">
+                                            <div class="feedback-user-row">
+                                                <div class="feedback-user-avatar">
+                                                    <svg width="32" height="32" viewBox="0 0 100 100">
+                                                        <circle cx="50" cy="50" r="50" fill="#3b82f6" fill-opacity="0.15"/>
+                                                        <text x="50" y="60" font-family="sans-serif" font-size="35" font-weight="bold" fill="#60a5fa" text-anchor="middle">
+                                                            {{ feedback.user.username|slice:":1"|upper }}
+                                                        </text>
+                                                    </svg>
+                                                </div>
+                                                <div class="feedback-user-meta">
+                                                    <span class="feedback-username">@{{ feedback.user.username }}</span>
+                                                    <span class="feedback-time">{{ feedback.submitted_at|date:"M d, Y - H:i A" }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="stars-rating">
+                                                <span class="star">★</span>
+                                                <span class="star">★</span>
+                                                <span class="star">★</span>
+                                                <span class="star">★</span>
+                                                <span class="star">★</span>
+                                            </div>
+                                            <div class="feedback-content-text">
+                                                {{ feedback.message }}
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <div class="empty-state">
+                                    No feedback has been submitted yet.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Live Date and Time Script -->
+    <script>
+        function updateDateTime() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('en-US', options);
+            let hours = now.getHours();
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            const timeStr = `${hours}:${minutes} ${ampm}`;
+            document.getElementById('live-datetime').textContent = `${dateStr} | ${timeStr}`;
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 30000);
+    </script></body>
+</html>
